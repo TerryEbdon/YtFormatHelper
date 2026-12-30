@@ -3,6 +3,8 @@ plugins {
   id 'application'
 }
 
+distTar.enabled = false
+
 repositories {
   mavenCentral()
 }
