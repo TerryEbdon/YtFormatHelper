@@ -18,6 +18,7 @@ import org.apache.logging.log4j.Level
   List<String> audioFormats = []
   List<String> videoFormats = []
   Integer urlNum = 0
+  String line = ''
 
   static void main(String[] args) {
     new YtFormatHelper().run()
@@ -27,39 +28,47 @@ import org.apache.logging.log4j.Level
     BufferedReader br = new BufferedReader(new InputStreamReader(System.in))
     log.info 'Parsing results...'
 
-    String line = ''
     while ( line != null ) {
       line = br.readLine()
-      log.debug "## $line"
-      if (line != null ) {
-        if (errorIn(line)) {
-          return
-        }
-
-        if (line.startsWith '[info] Available formats for') {
-          log.info line
-        }
-        if (line.split(/\s/).first() == 'ID') {
-          if (urlNum > 0) {
-            report()
-            reset()
-          }
-          ++urlNum
-          log.debug "Checking formats for URL No. $urlNum"
-        }
-        if (line.contains('audio only')) {
-          processAudioFormat()
-        }
-        if (line.contains('video only')) {
-          processVideoFormat line
-        }
-      }
+      processLine()
     }
     report()
   }
 
+  void processLine() {
+    log.debug "## $line"
+    if (line != null ) {
+      if (errorInLine()) {
+        return
+      }
+
+      if (line.startsWith '[info] Available formats for') {
+        log.info line
+      }
+      if (line.split(/\s/).first() == 'ID') {
+        moveToNextUrl()
+      }
+      if (line.contains('audio only')) {
+        processAudioFormat()
+      }
+      if (line.contains('video only')) {
+        processVideoFormat()
+      }
+    }
+  }
+
   @TypeChecked
-  final Boolean errorIn( final String line) {
+  void moveToNextUrl() {
+    if (urlNum > 0) {
+      report()
+      reset()
+    }
+    ++urlNum
+    log.debug "Checking formats for URL No. $urlNum"
+  }
+
+  @TypeChecked
+  final Boolean errorInLine() {
     if (line.startsWith 'ERROR') {
       log.error line
       log.fatal '!!! ABORTING !!!'
@@ -70,7 +79,7 @@ import org.apache.logging.log4j.Level
   }
 
   @TypeChecked
-  final void processAudioFormat(final String line) {
+  final void processAudioFormat() {
     log.debug 'Processing audio format'
     log.debug ">> ! $line"
     if (line ==~ audioRegex) {
@@ -81,7 +90,7 @@ import org.apache.logging.log4j.Level
   }
 
   @TypeChecked
-  final void processVideoFormat(final String line) {
+  final void processVideoFormat() {
     log.debug 'Processing video format'
     if (line ==~ videoRegex) {
       videoFormats << line
