@@ -114,7 +114,7 @@ import org.apache.logging.log4j.Level
       } else {
         log.warn 'Video format not found'
       }
-      log.printf Level.INFO, 'Video %3d: -f%s%n', urlNum, avArgument
+      log.printf Level.INFO, 'Video %3d: -f%s', urlNum, avArgument
     }
   }
 
