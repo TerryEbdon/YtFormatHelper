@@ -3,7 +3,7 @@
 @rem date        December 2026
 @rem copyright   Terry Ebdon, 2026
 @rem
-@rem Find required ouTube audio and video formats for given YouTune urls.
+@rem Find required YouTube audio and video formats for given YouTune urls.
 
 setlocal
 set ytdlp="yt-dlp.exe"

@@ -3,6 +3,10 @@ package net.ebdon.ytformathelper
 import groovy.transform.TypeChecked
 
 /**
+ * @file
+ * @author      Terry Ebdon
+ * @date        December 2026
+ * @copyright   Terry Ebdon, 2026
  * Find required ouTube audio and video formats for given YouTune urls.
  */
  class YtFormatHelper {
