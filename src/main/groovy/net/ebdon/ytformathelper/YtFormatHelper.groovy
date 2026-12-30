@@ -7,7 +7,7 @@ import groovy.transform.TypeChecked
  * @author      Terry Ebdon
  * @date        December 2026
  * @copyright   Terry Ebdon, 2026
- * Find required ouTube audio and video formats for given YouTune urls.
+ * Find required YouTube audio and video formats for given YouTube urls.
  */
  class YtFormatHelper {
   List<String> audioFormats = []
