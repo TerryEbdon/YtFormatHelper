@@ -3,10 +3,10 @@ package net.ebdon.ytformathelper
 import org.junit.jupiter.api.Test
 import groovy.transform.TypeChecked
 
-@TypeChecked
 /**
- * Test tFormatHelper
+ * Test YtFormatHelper
  */
+@TypeChecked
 class YtFormatHelperTest {
   @Test
   void resetDiscardsFormats() {
