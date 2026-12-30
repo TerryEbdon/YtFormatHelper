@@ -1,7 +1,7 @@
 # Project Overview
 
-This project is a Groovy command-line application that helps users to find
-find audio and video formats for YT-DKP downloads. The project is built using
+This project is a Groovy command-line application that helps users to 
+find audio and video formats for YT-DLP downloads. The project is built using
 the most recent stable version of Gradle.
 
 ## Folder Structure
