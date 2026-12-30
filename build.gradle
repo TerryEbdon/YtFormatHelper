@@ -1,9 +1,20 @@
 plugins {
   id 'groovy'
   id 'application'
+  id 'codenarc'
 }
 
 distTar.enabled = false
+
+codenarcMain {
+  configFile = file("$rootDir/config/codenarc/codenarc.groovy")
+  ignoreFailures = true
+}
+
+codenarcTest {
+  configFile = file("$rootDir/config/codenarc/codenarc.groovy")
+  ignoreFailures = true
+}
 
 repositories {
   mavenCentral()
@@ -18,6 +29,9 @@ dependencies {
   testImplementation 'org.junit.jupiter:junit-jupiter'
   testImplementation(platform('org.junit:junit-bom:6.1.3'))
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+  codenarc('org.codenarc:CodeNarc:4.0.0')
+  codenarc('org.apache.groovy:groovy-all:6.0.2')
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
