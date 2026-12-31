@@ -102,20 +102,40 @@ import org.apache.logging.log4j.Level
     reportFormatsFound()
     String avArgument = ''
     if (audioFormats.size()) {
-      final String targetAudioFormat = audioFormats.last()
-      avArgument = targetAudioFormat.split(whiteSpace).first()
+      avArgument = grabAudioFormat()
       log.debug "Target audio argument: $avArgument"
 
       if (videoFormats.size()) {
-        final String targetVideoFormat = videoFormats.first()
-        final String videoArg = targetVideoFormat.split(whiteSpace).first()
+        final String videoArg = grabVideoFormat()
         log.debug "Target video argument: $videoArg"
         avArgument += "+$videoArg"
       } else {
-        log.warn 'Video format not found'
+        warnVideoFormatNotFound()
       }
       log.printf Level.INFO, 'Video %3d: -f%s', urlNum, avArgument
+    } else {
+      warnAudioFormatNotFound()
     }
+  }
+
+  @TypeChecked
+  final void warnAudioFormatNotFound() {
+    log.warn 'Audio format not found'
+  }
+
+  @TypeChecked
+  final void warnVideoFormatNotFound() {
+    log.warn 'Video format not found'
+  }
+
+  @TypeChecked
+  final String grabAudioFormat() {
+    audioFormats.last().split(whiteSpace).first()
+  }
+
+  @TypeChecked
+  final String grabVideoFormat() {
+    videoFormats.first().split(whiteSpace).first()
   }
 
   @TypeChecked

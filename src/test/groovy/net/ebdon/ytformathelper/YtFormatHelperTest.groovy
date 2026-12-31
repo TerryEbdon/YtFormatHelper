@@ -2,14 +2,32 @@ package net.ebdon.ytformathelper
 
 import org.junit.jupiter.api.Test
 import groovy.transform.TypeChecked
-import groovy.transform.TypeCheckingMode
 
 /**
  * Test YtFormatHelper
  */
-@TypeChecked
 class YtFormatHelperTest {
+  private final String firstFormat = 'tape'
+  private final String lastFormat  = 'vinyl'
+
+  private final List<String> formatLines =
+    [
+      "$firstFormat first",
+      "$lastFormat last",
+    ]
+
   @Test
+  void runCallsReport() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.metaClass.methodCalled = false
+    app.metaClass.report = { methodCalled = true }
+    app.line = null
+    app.run()
+    assert app.methodCalled
+  }
+
+  @Test
+  @TypeChecked
   void resetDiscardsFormats() {
     final YtFormatHelper app = new YtFormatHelper()
     app.audioFormats = ['January','February','March',]
@@ -20,6 +38,38 @@ class YtFormatHelperTest {
   }
 
   @Test
+  void moveToNextUrlSkipsAtStart() {
+    final YtFormatHelper app = new YtFormatHelper()
+
+    app.metaClass.reportCalled = false
+    app.metaClass.resetCalled  = false
+
+    app.metaClass.report = { reportCalled = true }
+    app.metaClass.reset  = { resetCalled  = true }
+
+    app.moveToNextUrl()
+    assert !app.reportCalled && !app.resetCalled
+    assert app.urlNum == 1
+  }
+
+  @Test
+  void reportAndResetOnUrlChange() {
+    final YtFormatHelper app = new YtFormatHelper()
+
+    app.metaClass.reportCalled = false
+    app.metaClass.resetCalled  = false
+
+    app.metaClass.report = { reportCalled = true }
+    app.metaClass.reset  = { resetCalled  = true }
+
+    app.urlNum = 1
+    app.moveToNextUrl()
+    assert app.reportCalled && app.resetCalled
+    assert app.urlNum == 2
+  }
+
+  @Test
+  @TypeChecked
   void processAudioFormat() {
     final YtFormatHelper app = new YtFormatHelper()
     app.line = '[en-76] 7 IPS'
@@ -28,6 +78,7 @@ class YtFormatHelperTest {
   }
 
   @Test
+  @TypeChecked
   void processVideoFormat() {
     final YtFormatHelper app = new YtFormatHelper()
     app.line = 'video only 720p'
@@ -36,6 +87,7 @@ class YtFormatHelperTest {
   }
 
   @Test
+  @TypeChecked
   void errorIn() {
     final YtFormatHelper app = new YtFormatHelper()
     app.line = 'ERROR'
@@ -45,7 +97,6 @@ class YtFormatHelperTest {
   }
 
   @Test
-  @TypeChecked(TypeCheckingMode.SKIP)
   void processAudioFormatCalled() {
     final YtFormatHelper app = new YtFormatHelper()
     app.metaClass.methodCalled = false
@@ -56,7 +107,6 @@ class YtFormatHelperTest {
   }
 
   @Test
-  @TypeChecked(TypeCheckingMode.SKIP)
   void processAudioFormatNotCalled() {
     final YtFormatHelper app = new YtFormatHelper()
     app.metaClass.methodCalled = false
@@ -67,7 +117,6 @@ class YtFormatHelperTest {
   }
 
   @Test
-  @TypeChecked(TypeCheckingMode.SKIP)
   void processVideoFormatCalled() {
     final YtFormatHelper app = new YtFormatHelper()
     app.metaClass.methodCalled = false
@@ -78,7 +127,6 @@ class YtFormatHelperTest {
   }
 
   @Test
-  @TypeChecked(TypeCheckingMode.SKIP)
   void processVideoFormatNotCalled() {
     final YtFormatHelper app = new YtFormatHelper()
     app.metaClass.methodCalled = false
@@ -86,5 +134,95 @@ class YtFormatHelperTest {
     app.metaClass.processVideoFormat = { methodCalled = true }
     app.processLine()
     assert !app.methodCalled
+  }
+
+  @Test
+  void reportCallsReportFormatsFound() {
+    final YtFormatHelper app         = new YtFormatHelper()
+    app.metaClass.methodCalled       = false
+    app.metaClass.reportFormatsFound = { methodCalled = true }
+    app.report()
+    assert app.methodCalled
+  }
+
+  @Test
+  void reportGrabsAudioFormat() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.metaClass.methodCalled       = false
+    app.metaClass.reportFormatsFound = { }
+    app.metaClass.grabAudioFormat    = { methodCalled = true }
+    app.audioFormats = formatLines
+    app.report()
+    assert app.methodCalled
+  }
+
+  @Test
+  void reportGrabsAvFormat() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.metaClass.audioMethodCalled       = false
+    app.metaClass.videoMethodCalled       = false
+    app.metaClass.reportFormatsFound = { }
+    app.metaClass.grabAudioFormat    = { audioMethodCalled = true }
+    app.metaClass.grabVideoFormat    = { videoMethodCalled = true }
+    app.audioFormats = formatLines
+    app.videoFormats = formatLines
+    app.report()
+    assert app.audioMethodCalled && app.videoMethodCalled
+  }
+
+  @Test
+  @TypeChecked
+  void grabAudioFormat() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.audioFormats = formatLines
+    assert app.grabAudioFormat() == lastFormat
+  }
+
+  @Test
+  @TypeChecked
+  void grabVideoFormat() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.videoFormats = formatLines
+    assert app.grabVideoFormat() == firstFormat
+  }
+
+  @Test
+  void reportAudioFormatNotFound() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.metaClass.audioMethodCalled        = false
+    app.metaClass.warnAudioFormatNotFound  = { audioMethodCalled = true }
+    app.report()
+    assert app.audioMethodCalled
+  }
+
+  @Test
+  void reportVideoFormatNotFound() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.metaClass.videoMethodCalled        = false
+    app.metaClass.grabAudioCalled          = false
+    app.metaClass.warnVideoFormatNotFound  = { videoMethodCalled = true }
+    app.metaClass.grabAudioFormat          = { grabAudioCalled = true }
+    app.audioFormats = formatLines
+    app.report()
+    assert app.grabAudioCalled && app.videoMethodCalled
+  }
+
+  @Test
+  @TypeChecked
+  void processAudioFormatMatched() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.line = 'audio only [en]'
+    app.processAudioFormat()
+    assert app.audioFormats.size() == 1
+    assert app.audioFormats.first() == app.line
+  }
+
+  @Test
+  @TypeChecked
+  void processAudioFormatNotMatched() {
+    final YtFormatHelper app = new YtFormatHelper()
+    app.line = 'audio only [de]'
+    app.processAudioFormat()
+    assert app.audioFormats.empty
   }
 }
