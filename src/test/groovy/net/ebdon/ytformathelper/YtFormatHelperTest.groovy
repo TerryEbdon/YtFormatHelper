@@ -44,8 +44,8 @@ class YtFormatHelperTest {
     app.metaClass.reportCalled = false
     app.metaClass.resetCalled  = false
 
-    app.metaClass.report       = { reportCalled = true }
-    app.metaClass.resetCalled  = { resetCalled  = true }
+    app.metaClass.report = { reportCalled = true }
+    app.metaClass.reset  = { resetCalled  = true }
 
     app.moveToNextUrl()
     assert !app.reportCalled && !app.resetCalled
