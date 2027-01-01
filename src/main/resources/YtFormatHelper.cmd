@@ -12,4 +12,5 @@ if not exist "%~dp0bin"\%ytdlp% (
   goto :EOF
 )
 echo Checking available formats...
-call "%~dp0bin"\%ytdlp% -F -q %* | "%~dp0\YtFormatHelper.bat"
+set bat="%~dp0\bin\YtFormatHelper.bat"
+call "%~dp0bin\%ytdlp%" -F -q %* | %bat%
